@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mac Studio Cluster — Activity Monitor</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="window">
+
+  <div class="titlebar">
+    <div class="lights"><i class="light r"></i><i class="light y"></i><i class="light g"></i></div>
+    <h1>Mac Studio Cluster Monitor</h1>
+  </div>
+
+  <div class="body">
+
+    <aside class="sidebar">
+      <div>
+        <div class="field-label">Deployment</div>
+        <select class="control" id="preset"></select>
+      </div>
+
+      <div>
+        <div class="field-label">Model</div>
+        <div class="readout" id="model">—</div>
+      </div>
+
+      <div>
+        <div class="field-label"><span>Hosts</span><a id="hosts-toggle">GPU</a></div>
+        <div class="hosts" id="hosts"></div>
+      </div>
+
+      <div class="spacer"></div>
+
+      <div class="server-card" id="server-card">
+        <div class="top"><b id="backend-name">Cluster</b><span id="port">Port 8,080</span></div>
+        <div id="server-lines">connecting…</div>
+      </div>
+
+      <div class="version" id="version">v0.1</div>
+    </aside>
+
+    <main class="main">
+
+      <div class="head">
+        <h2>Mac Studio Cluster — Activity Monitor</h2>
+        <div class="pill" id="pill">— / — NODES</div>
+        <div class="grow"></div>
+        <button class="tbtn" id="simple-btn">Simple</button>
+        <button class="tbtn" id="monitor-btn"><i class="sq"></i><span>Stop Monitoring</span></button>
+      </div>
+
+      <div class="grid" id="grid"></div>
+
+      <div class="links-card detail-only">
+        <div class="links-head">
+          <span>Interconnect · Thunderbolt / RDMA</span>
+          <span class="pill" id="link-pill" style="font-size:9px">—</span>
+          <span class="hint" id="link-detail"></span>
+        </div>
+        <div class="links-grid" id="links"></div>
+      </div>
+
+      <div class="bottom">
+        <div class="chart-card">
+          <div class="chart-head">
+            <span id="chart-title">Cluster activity · last 15 min</span>
+            <span class="legend gpu"><i class="sw"></i>GPU</span>
+            <span class="legend mem"><i class="sw"></i>Memory</span>
+            <span class="grow" style="flex:1"></span>
+            <span class="hint" id="poll-info"></span>
+          </div>
+          <canvas id="chart"></canvas>
+        </div>
+
+        <div class="stats">
+          <div class="stat">
+            <div class="k">Cluster SoC power</div>
+            <div class="v" id="s-power">—<small>W</small></div>
+          </div>
+          <div class="stat sm" id="thr-block">
+            <div class="k">Completions / min</div>
+            <div class="v" id="s-thr">—</div>
+          </div>
+          <div class="stat-row">
+            <div class="stat sm">
+              <div class="k">Avg GPU</div>
+              <div class="v" id="s-gpu">—<small>%</small></div>
+            </div>
+            <div class="stat sm">
+              <div class="k">Memory</div>
+              <div class="v" id="s-mem">—<small>GB</small></div>
+            </div>
+          </div>
+          <div class="stat sm detail-only">
+            <div class="k">Model resident</div>
+            <div class="v" id="s-rss">—<small>GB</small></div>
+          </div>
+          <div class="hint detail-only" id="s-note"></div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+<script src="/app.js"></script>
+</body>
+</html>

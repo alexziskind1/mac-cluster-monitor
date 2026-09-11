@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Swift / Xcode
+clients/macos/.build/
+clients/macos/*.xcodeproj/xcuserdata/
+DerivedData/
+.swiftpm/
+
+# macOS
+.DS_Store
+
+# local runtime
+*.log
