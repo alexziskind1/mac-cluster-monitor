@@ -4,23 +4,57 @@ A live activity monitor for the four-node Mac Studio M3 Ultra cluster, recreatin
 the layout of the MLX Server App cluster view: per-node GPU ring gauges, CPU, SoC
 power and memory, a 15-minute cluster activity chart, and cluster rollups.
 
-It is a **web dashboard**, not a native Mac app. The Macs are headless — `who`
-returns empty and `/dev/console` is owned by `root`, so nothing is logged into the
-GUI. Xcode 26.2 is installed on macstudio2 and a SwiftUI app would *build* fine
-over SSH, but its window would have no session to appear in. If someone logs in
-on one of the Macs (or auto-login is enabled), a native port becomes possible.
+The primary client is a **web dashboard**: per-node GPU ring gauges, CPU, SoC
+power and memory, a 15-minute cluster activity chart, cluster rollups, and live
+stall / orphaned-GPU detection. A native macOS menu-bar client exists as a
+scaffold (see [Clients](#clients)), but the **web version is the recommended
+one** — it runs on anything with a browser (laptop, phone, a second machine),
+needs nothing installed, and has the same capabilities, since every detector
+lives in the server and both clients would only ever read the same API.
 
-```
-./deploy_agents.sh     # push collector scripts to all four Macs (idempotent)
+## Quick start (web)
+
+From the repo root, on the machine that can reach the cluster (SSH to the Macs):
+
+```bash
+./deploy_agents.sh     # push collector scripts to all four Macs (idempotent, first run only)
 ./run.sh               # start the server + web dashboard on http://127.0.0.1:8770/
 ```
 
+Then open **http://127.0.0.1:8770/** in a browser.
+
+**From another machine / off the LAN**, tunnel to it over SSH (the server binds
+`127.0.0.1` only, by design — it has no auth):
+
+```bash
+ssh -L 8770:localhost:8770 alex@<box>     # then open http://localhost:8770/
+```
+
+`Simple` / `Detailed` toggles the deeper panels (or `?simple=1` / `?simple=0` in
+the URL); `Stop Monitoring` halts every poll; the `Hosts` header cycles the
+sidebar percentage between GPU, CPU and MEM.
+
+## Clients
+
+- **Web** (`clients/web/`) — recommended. Runs anywhere a browser does, install
+  nothing, full capabilities. This is what the Quick start above launches.
+- **macOS menu-bar** (`clients/macos/`) — **scaffolded, not yet implemented.**
+  The Swift is written against the documented `MenuBarExtra` APIs but has never
+  been built or run (it was authored on a Linux box that cannot compile macOS
+  binaries), so treat the first `swift run` as the real test. Its only reason to
+  exist over the web client is a menu-bar dot you glance at without a tab open
+  and OS notifications on a stall/orphan — no new data, and it runs only on the
+  one Mac it is installed on. See `clients/macos/README.md`.
+
+Note the cluster Macs themselves are **headless** (`who` is empty,
+`/dev/console` is owned by `root`), so a native app could never run *on the
+cluster* — only on a separate Mac you sit at.
+
 ## Layout
 
-The collector is the shared brain; the web page and the native app are two
-clients of its JSON API. Nothing that reads the cluster lives in a client, so a
-new detector or a new backend is one change in `server/` that both clients get
-for free.
+The collector is the shared brain; the clients are thin faces on its JSON API.
+Nothing that reads the cluster lives in a client, so a new detector or a new
+backend is one change in `server/` that every client gets for free.
 
 ```
 mac-cluster-monitor/
