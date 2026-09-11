@@ -50,6 +50,65 @@ Note the cluster Macs themselves are **headless** (`who` is empty,
 `/dev/console` is owned by `root`), so a native app could never run *on the
 cluster* — only on a separate Mac you sit at.
 
+## Deployment (from scratch)
+
+Run the server on one always-on host that can reach the Macs — the Linux box or
+any machine with SSH to the fleet. Steps, in order:
+
+**1. Prerequisites.** Python 3.8+ on the host (standard library only, no `pip`
+install). On each Mac: SSH reachable, your key in `authorized_keys`, and
+**passwordless sudo for `powermetrics`** (`sudo -n true` must succeed — without
+it the GPU and power figures read zero).
+
+```bash
+# from the host, confirm you can reach every node by key:
+for h in macstudio1 macstudio2 macstudio3 macstudio4; do
+  ssh -o BatchMode=yes alex@$h.local 'echo $(hostname -s) ok; sudo -n true && echo sudo ok'
+done
+```
+
+**2. Point it at your fleet.** Defaults match this cluster; override per host
+with env vars (full table under [Configuration](#configuration)):
+
+```bash
+export MCM_NODES=macstudio1,macstudio2,macstudio3,macstudio4
+export MCM_HEAD=macstudio2
+export MCM_SSH_KEY=~/.ssh/id_ed25519_shared
+export MCM_HEALTH_URL=http://192.168.0.147:8080/health   # the backend's endpoint
+```
+
+**3. Deploy the on-Mac agents** (idempotent; only copies scripts into `~/.mcm`,
+touches nothing else):
+
+```bash
+./deploy_agents.sh
+```
+
+**4. Run it, and keep it running.** For a quick session, `./run.sh`. To survive
+logout and reboots, install a user service:
+
+```bash
+# systemd (Linux host)
+mkdir -p ~/.config/systemd/user
+cat > ~/.config/systemd/user/mac-cluster-monitor.service <<EOF
+[Unit]
+Description=Mac cluster monitor
+[Service]
+WorkingDirectory=%h/Code/mac-cluster-monitor
+ExecStart=/usr/bin/python3 -m server
+Restart=always
+Environment=MCM_HEALTH_URL=http://192.168.0.147:8080/health
+[Install]
+WantedBy=default.target
+EOF
+systemctl --user daemon-reload
+systemctl --user enable --now mac-cluster-monitor
+loginctl enable-linger "$USER"   # so it runs without you logged in
+```
+
+Then reach it as in [Quick start](#quick-start-web) — locally at
+`http://127.0.0.1:8770/`, or over an SSH tunnel from anywhere else.
+
 ## Layout
 
 The collector is the shared brain; the clients are thin faces on its JSON API.
