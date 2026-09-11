@@ -4,6 +4,10 @@ A live activity monitor for the four-node Mac Studio M3 Ultra cluster, recreatin
 the layout of the MLX Server App cluster view: per-node GPU ring gauges, CPU, SoC
 power and memory, a 15-minute cluster activity chart, and cluster rollups.
 
+![The dashboard under load: four node cards with GPU ring gauges, an
+interconnect panel showing a full 6/6 Thunderbolt mesh, and a 15-minute cluster
+activity chart mid-ramp.](docs/dashboard.png)
+
 The primary client is a **web dashboard**: per-node GPU ring gauges, CPU, SoC
 power and memory, a 15-minute cluster activity chart, cluster rollups, and live
 stall / orphaned-GPU detection. A native macOS menu-bar client exists as a
